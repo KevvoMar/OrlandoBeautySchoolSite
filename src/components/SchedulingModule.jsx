@@ -26,7 +26,7 @@ function convertTo12HourEST(timeString) {
 // Core business hour routing map based on native JavaScript getDay() values (0 = Sunday, 1 = Monday, etc.)
 const BUSINESS_HOURS = {
   0: { label: "Closed", closed: true },
-  1: { open: "11:00", close: "21:00", label: "Monday: 11 AM – 9 PM" },
+  1: { open: "13:00", close: "21:00", label: "Monday: 1 PM – 9 PM" },
   2: { open: "11:00", close: "21:00", label: "Tuesday: 11 AM – 9 PM" },
   3: { open: "11:00", close: "17:00", label: "Wednesday: 11 AM – 5 PM" },
   4: { open: "11:00", close: "21:00", label: "Thursday: 11 AM – 9 PM" },
