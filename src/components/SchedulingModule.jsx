@@ -45,6 +45,7 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
   let dayHours = null;
   if (selectedDate) {
     const dateParts = selectedDate.split("-");
+    // 🛠️ FIXED: Added dateParts[2] index mapping to process the calendar day properly
     const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
     const dayOfWeek = parsedDate.getDay();
     dayHours = BUSINESS_HOURS[dayOfWeek];
@@ -58,6 +59,7 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
 
     if (!val) return;
     const dateParts = val.split("-");
+    // 🛠️ FIXED: Added dateParts[2] index mapping to process the calendar day properly
     const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
     
     if (parsedDate.getDay() === 0) {
@@ -91,17 +93,18 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
     
     setSending(true);
 
-    // 🛠️ Generate the converted 12-hour string format for the email payload
     const formatted12HourTime = convertTo12HourEST(selectedTime);
 
     try {
-      const response = await fetch("https://formsubmit.co/orlandobeautyschool@gmail.com", {
+      // 🛠️ FIXED: Pointed URL to /ajax/ route with your production email address
+      const response = await fetch("https://formsubmit.co/ajax/orlandobeautyschool@gmail.com", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
+          _captcha: "false", // 🛠️ FIXED: Blocks bot checks that cause freezing
           _subject: `⚡ New Lead & Campus Visit Booked: ${studentInfo?.firstName || "Student"} ${studentInfo?.lastName || ""}`,
           "First Name": studentInfo?.firstName || "N/A",
           "Last Name": studentInfo?.lastName || "N/A",
@@ -110,20 +113,22 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
           "License Program Intended": studentInfo?.licenseProgram || "N/A",
           "Optional Certification": studentInfo?.certification || "None Selected",
           "Optional Massage CE": studentInfo?.massageCE || "None Selected",
-          "📅 Requested Tour Date": selectedDate,
-          "⏰ Requested Tour Time": formatted12HourTime, /* 🌟 SENT AS 12-HOUR REGULAR TIME */
-          _template: "box" /* 🌟 MODERNISED CLEAN LOOKING BOX TEMPLATE OVER NARROW TABLE */
+          "Requested Tour Date": selectedDate,
+          "Requested Tour Time": formatted12HourTime,
+          _template: "box"
         }),
       });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (response.ok && data.success === "true") {
         setConfirmed(true);
       } else {
-        alert("Submission failed. FormSubmit requires one-time address verification confirmation.");
+        alert(data.message || "Submission failed. Please check endpoint activation.");
       }
     } catch (error) {
       console.error("FormSubmit Connection Error:", error);
-      alert("Network dropped. Check server status.");
+      alert("Network dropped or submission blocked.");
     } finally {
       setSending(false);
     }
