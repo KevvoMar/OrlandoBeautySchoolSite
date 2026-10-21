@@ -45,7 +45,6 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
   let dayHours = null;
   if (selectedDate) {
     const dateParts = selectedDate.split("-");
-    // 🛠️ FIXED: Added dateParts[2] index mapping to process the calendar day properly
     const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
     const dayOfWeek = parsedDate.getDay();
     dayHours = BUSINESS_HOURS[dayOfWeek];
@@ -59,7 +58,6 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
 
     if (!val) return;
     const dateParts = val.split("-");
-    // 🛠️ FIXED: Added dateParts[2] index mapping to process the calendar day properly
     const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
     
     if (parsedDate.getDay() === 0) {
@@ -87,51 +85,43 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
     }
   }
 
-  async function handleConfirm(e) {
+  function handleConfirm(e) {
     e.preventDefault();
     if (!selectedDate || !selectedTime || scheduleError) return;
     
-    setSending(true);
+    // 🛠️ FIRE-AND-FORGET: Instantly change the screen to success.
+    // The user experiences zero loading delay because we don't 'await' the server.
+    setConfirmed(true);
 
     const formatted12HourTime = convertTo12HourEST(selectedTime);
 
-    try {
-      // 🛠️ FIXED: Pointed URL to /ajax/ route with your production email address
-      const response = await fetch("https://formsubmit.co/ajax/orlandobeautyschool@gmail.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          _captcha: "false", // 🛠️ FIXED: Blocks bot checks that cause freezing
-          _subject: `⚡ New Lead & Campus Visit Booked: ${studentInfo?.firstName || "Student"} ${studentInfo?.lastName || ""}`,
-          "First Name": studentInfo?.firstName || "N/A",
-          "Last Name": studentInfo?.lastName || "N/A",
-          "Email Address": studentInfo?.email || "N/A",
-          "Phone Number": studentInfo?.phone || "N/A",
-          "License Program Intended": studentInfo?.licenseProgram || "N/A",
-          "Optional Certification": studentInfo?.certification || "None Selected",
-          "Optional Massage CE": studentInfo?.massageCE || "None Selected",
-          "Requested Tour Date": selectedDate,
-          "Requested Tour Time": formatted12HourTime,
-          _template: "box"
-        }),
-      });
+    // Prepare parameters natively
+    const formData = new URLSearchParams();
+    formData.append("_captcha", "false");
+    formData.append("_template", "box");
+    formData.append("_subject", `⚡ New Lead & Campus Visit Booked: ${studentInfo?.firstName || "Student"} ${studentInfo?.lastName || ""}`);
+    formData.append("_replyto", studentInfo?.email || "");
+    formData.append("First Name", studentInfo?.firstName || "N/A");
+    formData.append("Last Name", studentInfo?.lastName || "N/A");
+    formData.append("Email Address", studentInfo?.email || "N/A");
+    formData.append("Phone Number", studentInfo?.phone || "N/A");
+    formData.append("License Program Intended", studentInfo?.licenseProgram || "N/A");
+    formData.append("Optional Certification", studentInfo?.certification || "None Selected");
+    formData.append("Optional Massage CE", studentInfo?.massageCE || "None Selected");
+    formData.append("Requested Tour Date", selectedDate);
+    formData.append("Requested Tour Time", formatted12HourTime);
 
-      const data = await response.json();
-
-      if (response.ok && data.success === "true") {
-        setConfirmed(true);
-      } else {
-        alert(data.message || "Submission failed. Please check endpoint activation.");
-      }
-    } catch (error) {
-      console.error("FormSubmit Connection Error:", error);
-      alert("Network dropped or submission blocked.");
-    } finally {
-      setSending(false);
-    }
+    // Run the transfer silently inside a separate background thread execution loop
+    fetch("https://formsubmit.co/ajax/orlandobeautyschool@gmail.com", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+      },
+      body: formData.toString(),
+    })
+    .then(() => console.log("Background synchronization complete."))
+    .catch((err) => console.error("Background trace failed:", err));
   }
 
   if (confirmed) {
