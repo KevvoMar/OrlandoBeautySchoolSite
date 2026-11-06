@@ -10,16 +10,16 @@ function getTodayString() {
   return `${year}-${month}-${day}`;
 }
 
-/* 🛠️ NEW HELPER: Converts military time (24hr) to readable regular time (12hr AM/PM EST) */
+/* 🛠️ HELPER: Converts military time (24hr) to readable regular time (12hr AM/PM EST) */
 function convertTo12HourEST(timeString) {
   if (!timeString) return "";
   const [hourStr, minStr] = timeString.split(":");
   let hours = parseInt(hourStr, 10);
   const ampm = hours >= 12 ? "PM" : "AM";
-  
+
   hours = hours % 12;
   hours = hours ? hours : 12; // Converts '0' hours to '12'
-  
+
   return `${hours}:${minStr} ${ampm} EST`;
 }
 
@@ -50,18 +50,28 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
     dayHours = BUSINESS_HOURS[dayOfWeek];
   }
 
-  // Handle live date input adjustments and enforce Sunday restrictions
+  // Handle live date input adjustments and enforce structural restrictions
   function handleDateChange(val) {
     setSelectedDate(val);
-    setSelectedTime(""); 
+    setSelectedTime("");
     setScheduleError("");
 
     if (!val) return;
+
     const dateParts = val.split("-");
     const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-    
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Clear timestamp for clean day matching
+
+    if (parsedDate < today) {
+      setScheduleError("Please select a current or future date.");
+      return;
+    }
+
     if (parsedDate.getDay() === 0) {
       setScheduleError("We are closed on Sundays. Please select another day.");
+      return;
     }
   }
 
@@ -87,41 +97,50 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
 
   function handleConfirm(e) {
     e.preventDefault();
-    if (!selectedDate || !selectedTime || scheduleError) return;
-    
-    // 🛠️ FIRE-AND-FORGET: Instantly change the screen to success.
-    // The user experiences zero loading delay because we don't 'await' the server.
-    setConfirmed(true);
+    if (!selectedDate || !selectedTime || scheduleError !== "") return;
 
+    setSending(true);
     const formatted12HourTime = convertTo12HourEST(selectedTime);
 
-    // Prepare parameters natively
-    const formData = new URLSearchParams();
-    formData.append("_captcha", "false");
-    formData.append("_template", "box");
-    formData.append("_subject", `⚡ New Lead & Campus Visit Booked: ${studentInfo?.firstName || "Student"} ${studentInfo?.lastName || ""}`);
-    formData.append("_replyto", studentInfo?.email || "");
-    formData.append("First Name", studentInfo?.firstName || "N/A");
-    formData.append("Last Name", studentInfo?.lastName || "N/A");
-    formData.append("Email Address", studentInfo?.email || "N/A");
-    formData.append("Phone Number", studentInfo?.phone || "N/A");
-    formData.append("License Program Intended", studentInfo?.licenseProgram || "N/A");
-    formData.append("Optional Certification", studentInfo?.certification || "None Selected");
-    formData.append("Optional Massage CE", studentInfo?.massageCE || "None Selected");
-    formData.append("Requested Tour Date", selectedDate);
-    formData.append("Requested Tour Time", formatted12HourTime);
+    const payload = {
+      _captcha: "false",
+      _template: "box",
+      _subject: `⚡ New Lead & Campus Visit Booked: ${studentInfo?.firstName || "Student"} ${studentInfo?.lastName || ""}`,
+      _replyto: studentInfo?.email || "",
+      "First Name": studentInfo?.firstName || "N/A",
+      "Last Name": studentInfo?.lastName || "N/A",
+      "Email Address": studentInfo?.email || "N/A",
+      "Phone Number": studentInfo?.phone || "N/A",
+      "License Program Intended": studentInfo?.licenseProgram || "N/A",
+      "Optional Certification": studentInfo?.certification || "None Selected",
+      "Optional Massage CE": studentInfo?.massageCE || "None Selected",
+      "Requested Tour Date": selectedDate,
+      "Requested Tour Time": formatted12HourTime
+    };
 
-    // Run the transfer silently inside a separate background thread execution loop
-    fetch("https://formsubmit.co/ajax/orlandobeautyschool@gmail.com", {
+    fetch("https://formsubmit.app", {
       method: "POST",
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
+        "Content-Type": "application/json",
         "Accept": "application/json"
       },
-      body: formData.toString(),
+      body: JSON.stringify(payload),
     })
-    .then(() => console.log("Background synchronization complete."))
-    .catch((err) => console.error("Background trace failed:", err));
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+      return res.json();
+    })
+    .then((data) => {
+      console.log("Success:", data);
+      setConfirmed(true);
+    })
+    .catch((err) => {
+      console.error("Submission failed:", err);
+      setScheduleError("Something went wrong on our end. Please check your internet connection and try again.");
+    })
+    .finally(() => {
+      setSending(false);
+    });
   }
 
   if (confirmed) {
@@ -139,10 +158,14 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
     );
   }
 
-  const isSubmitDisabled = !selectedDate || !selectedTime || !!scheduleError || sending;
+  const isSubmitDisabled = !selectedDate || !selectedTime || scheduleError !== "" || sending;
 
   return (
-    <div className={locked ? "pointer-events-none select-none opacity-40 transition-opacity" : "transition-opacity"} aria-hidden={locked}>
+    <form 
+      onSubmit={handleConfirm}
+      className={locked ? "pointer-events-none select-none opacity-40 transition-opacity" : "transition-opacity"} 
+      aria-hidden={locked}
+    >
       <div className="flex items-center gap-2">
         <CalendarDays className="h-5 w-5 text-primary" />
         <h3 className="text-xl font-medium text-text-main">{t.scheduler?.title || "Choose Your Tour Window"}</h3>
@@ -153,10 +176,10 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
         <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">
           1. Pick Date (Today or Ahead)
         </label>
-        <input 
-          type="date" 
+        <input
+          type="date"
           value={selectedDate}
-          min={getTodayString()} 
+          min={getTodayString()}
           onChange={(e) => handleDateChange(e.target.value)}
           required
           className="w-full rounded-xl border border-primary/20 bg-bg-main px-4 py-3 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm"
@@ -170,8 +193,8 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
             <span className="text-[10px] font-medium text-primary normal-case font-body">{dayHours.label}</span>
           )}
         </label>
-        <input 
-          type="time" 
+        <input
+          type="time"
           value={selectedTime}
           onChange={(e) => handleTimeChange(e.target.value)}
           disabled={!selectedDate || (dayHours && dayHours.closed)}
@@ -187,8 +210,7 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
       )}
 
       <button
-        type="button"
-        onClick={handleConfirm}
+        type="submit"
         disabled={isSubmitDisabled}
         className="mt-8 w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-text-main tracking-wide transition-all duration-200 hover:bg-primary-light hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:scale-100 shadow-sm flex items-center justify-center gap-2"
       >
@@ -200,6 +222,6 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
           t.scheduler?.confirm || "Submit Complete Application"
         )}
       </button>
-    </div>
+    </form>
   );
 }
