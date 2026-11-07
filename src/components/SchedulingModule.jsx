@@ -118,7 +118,7 @@ export default function SchedulingModule({ t, locked, studentInfo }) {
       "Requested Tour Time": formatted12HourTime
     };
 
-    fetch("https://formsubmit.app", {
+    fetch("https://formsubmit.app/f/45da236hym", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
