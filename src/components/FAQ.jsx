@@ -24,7 +24,7 @@ export default function FAQ() {
     <section id="faq" className="bg-bg-surface py-24 border-b border-primary/10">
       <Container className="max-w-3xl">
         <SectionHeading 
-          kicker="FAQ" 
+          kicker="FAQ" as="h1" 
           title="Common questions" 
           align="center" 
         />

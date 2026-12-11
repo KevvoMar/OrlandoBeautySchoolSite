@@ -8,7 +8,7 @@ export default function ContinuedEducation({ onOpenInquiry }) {
     <section id="continued-education" className="bg-bg-surface py-24">
       <Container>
         <SectionHeading
-          kicker="Continued education"
+          kicker="Continued education" as="h1"
           title="Keep growing after licensure"
           description="Short-form certifications and required CE hours for working professionals."
         />

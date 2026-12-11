@@ -9,7 +9,7 @@ export const translations = {
       faq: "FAQ",
       contact: "Contact",
       shop: "Shop",
-      inquiry: "Inquiry Services Page",
+      inquiry: "Inquiry",
       getPricing: "Get Pricing",
       langToggle: "Español",
       backToSite: "Back to site",
@@ -31,6 +31,8 @@ export const translations = {
       submit: "Unlock scheduling",
       submitting: "Checking your info…",
       lockedNote: "Scheduling unlocks once your information is submitted.",
+      privacy:
+        "By submitting this form, you agree that we may contact you about programs, pricing, and scheduling. We use your information only to respond to your inquiry.",
       errors: {
         required: "This field is required.",
         email: "Enter a valid email address.",
@@ -62,7 +64,7 @@ export const translations = {
       faq: "Preguntas Frecuentes",
       contact: "Contacto",
       shop: "Tienda",
-      inquiry: "Página de Consultas",
+      inquiry: "Consultas",
       getPricing: "Solicitar Precios",
       langToggle: "English",
       backToSite: "Volver al sitio",
@@ -84,6 +86,8 @@ export const translations = {
       submit: "Desbloquear horario",
       submitting: "Verificando su información…",
       lockedNote: "El horario se desbloquea al enviar su información.",
+      privacy:
+        "Al enviar este formulario, acepta que podamos comunicarnos con usted sobre programas, precios y horarios. Usamos su información solo para responder a su consulta.",
       errors: {
         required: "Este campo es obligatorio.",
         email: "Ingrese un correo electrónico válido.",

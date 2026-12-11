@@ -9,7 +9,7 @@ export default function Programs({ onOpenInquiry }) {
       <Container>
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
-            kicker="Licensure programs"
+            kicker="Licensure programs" as="h1"
             title="Six paths into the beauty industry"
             description="Each program combines classroom theory with supervised clinical floor hours."
           />

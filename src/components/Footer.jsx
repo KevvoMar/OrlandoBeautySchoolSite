@@ -4,6 +4,17 @@ import Container from "./Container";
 import logoTransImg from "../assets/logotrans.png";
 
 export default function Footer({ t, onNavigate, onOpenInquiry }) {
+  function handleNav(e, id) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(id);
+  }
+  function handleInquiry(e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenInquiry();
+  }
+  const linkClass = "text-left transition-colors duration-200 hover:text-gold";
   return (
     <footer className="border-t border-primary/10 bg-primary-dark text-bg-main transition-colors duration-200">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
@@ -71,24 +82,24 @@ export default function Footer({ t, onNavigate, onOpenInquiry }) {
           <h4 className="text-xs font-bold uppercase tracking-wider text-gold">{t.nav.programs || "Explore"}</h4>
           <ul className="mt-5 space-y-3.5 text-sm text-bg-main/70">
             <li>
-              <button onClick={() => onNavigate("programs")} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/programs" onClick={(e) => handleNav(e, "programs")} className={linkClass}>
                 {t.nav.programs}
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate("gallery")} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/gallery" onClick={(e) => handleNav(e, "gallery")} className={linkClass}>
                 {t.nav.gallery}
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate("services")} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/services" onClick={(e) => handleNav(e, "services")} className={linkClass}>
                 {t.nav.services}
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={onOpenInquiry} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/inquiry" onClick={handleInquiry} className={linkClass}>
                 {t.nav.inquiry}
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -98,19 +109,14 @@ export default function Footer({ t, onNavigate, onOpenInquiry }) {
           <h4 className="text-xs font-bold uppercase tracking-wider text-gold">Resources</h4>
           <ul className="mt-5 space-y-3.5 text-sm text-bg-main/70">
             <li>
-              <button onClick={() => onNavigate("gallery")} className="text-left transition-colors duration-200 hover:text-gold">
-                {t.nav.gallery}
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate("faq")} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/faq" onClick={(e) => handleNav(e, "faq")} className={linkClass}>
                 {t.nav.faq}
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => onNavigate("contact")} className="text-left transition-colors duration-200 hover:text-gold">
+              <a href="/contact" onClick={(e) => handleNav(e, "contact")} className={linkClass}>
                 {t.nav.contact}
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -121,7 +127,7 @@ export default function Footer({ t, onNavigate, onOpenInquiry }) {
           <ul className="mt-5 space-y-4 text-sm text-bg-main/70">
             <li className="flex items-center gap-3">
               <Phone className="h-4 w-4 shrink-0 text-gold/80" /> 
-              <a href="tel:4074960062" className="transition-colors duration-200 hover:text-gold">(407) 496-0062</a>
+              <a href="tel:+14072080608" className="transition-colors duration-200 hover:text-gold">(407) 208-0608</a>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="h-4 w-4 shrink-0 text-gold/80" /> 
@@ -130,12 +136,12 @@ export default function Footer({ t, onNavigate, onOpenInquiry }) {
             <li className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold/80" /> 
               <a 
-                href="https://google.com" 
+                href="https://www.google.com/maps/search/?api=1&query=Artistic+School+of+Nails+%26+Cosmetology+5232+S+Orange+Ave+Suite+B+Orlando+FL+32809" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="leading-relaxed transition-colors duration-200 hover:text-gold"
               >
-                5232 S. Orange Ave Suite B,<br />Orlando, FL 32806
+                5232 S. Orange Ave Suite B,<br />Orlando, FL 32809
               </a>
             </li>
           </ul>
@@ -145,7 +151,7 @@ export default function Footer({ t, onNavigate, onOpenInquiry }) {
       {/* Sub-footer Attribution Strip */}
       <div className="border-t border-white/5 py-6 bg-black/10">
         <Container className="flex flex-col items-center justify-between gap-3 text-xs text-bg-main/50 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} Kevin Marrero. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Artistic School of Nails &amp; Cosmetology. All rights reserved.</p>
           <p className="font-medium tracking-wide">Licensed by the State Board of Cosmetology</p>
         </Container>
       </div>

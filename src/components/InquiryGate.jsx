@@ -18,12 +18,17 @@ export default function InquiryGate({ t, onBack }) {
   return (
     <section className="min-h-screen bg-bg-main py-16">
       <Container>
-        <button
-          onClick={onBack}
+        <a
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onBack();
+          }}
           className="mb-8 flex items-center gap-2 text-sm font-medium text-text-muted hover:text-primary transition-colors duration-200"
         >
           <ArrowLeft className="h-4 w-4" /> {t.nav.backToSite}
-        </button>
+        </a>
 
         <div className="max-w-xl">
           <div className="mb-4 flex items-center gap-3">

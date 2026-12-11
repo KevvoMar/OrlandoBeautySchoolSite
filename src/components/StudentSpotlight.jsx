@@ -8,7 +8,7 @@ export default function StudentSpotlight() {
   return (
     <section className="bg-bg-main py-24">
       <Container>
-        <SectionHeading kicker="Student spotlight" title="Where our graduates land" />
+        <SectionHeading kicker="Student spotlight" as="h1" title="Where our graduates land" />
 
         <div className="mt-12 grid gap-8 md:grid-cols-3">
           {studentSpotlights.map((student) => (
