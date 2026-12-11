@@ -78,9 +78,11 @@ export default function IntakeForm({ t, onSuccess }) {
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={labelClasses} htmlFor="firstName">{t.intake.firstName}</label>
+          <label className={labelClasses} htmlFor="firstName">{t.intake.firstName} <span aria-hidden="true" className="text-red-500">*</span></label>
           <input
             id="firstName"
+            required
+            aria-required="true"
             className={inputClasses("firstName")}
             value={form.firstName}
             onChange={(e) => update("firstName", e.target.value)}
@@ -88,9 +90,11 @@ export default function IntakeForm({ t, onSuccess }) {
           {errors.firstName && <p className="mt-1 text-xs text-red-500">{errors.firstName}</p>}
         </div>
         <div>
-          <label className={labelClasses} htmlFor="lastName">{t.intake.lastName}</label>
+          <label className={labelClasses} htmlFor="lastName">{t.intake.lastName} <span aria-hidden="true" className="text-red-500">*</span></label>
           <input
             id="lastName"
+            required
+            aria-required="true"
             className={inputClasses("lastName")}
             value={form.lastName}
             onChange={(e) => update("lastName", e.target.value)}
@@ -98,9 +102,11 @@ export default function IntakeForm({ t, onSuccess }) {
           {errors.lastName && <p className="mt-1 text-xs text-red-500">{errors.lastName}</p>}
         </div>
         <div>
-          <label className={labelClasses} htmlFor="email">{t.intake.email}</label>
+          <label className={labelClasses} htmlFor="email">{t.intake.email} <span aria-hidden="true" className="text-red-500">*</span></label>
           <input
             id="email"
+            required
+            aria-required="true"
             type="email"
             className={inputClasses("email")}
             value={form.email}
@@ -109,9 +115,11 @@ export default function IntakeForm({ t, onSuccess }) {
           {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
         </div>
         <div>
-          <label className={labelClasses} htmlFor="phone">{t.intake.phone}</label>
+          <label className={labelClasses} htmlFor="phone">{t.intake.phone} <span aria-hidden="true" className="text-red-500">*</span></label>
           <input
             id="phone"
+            required
+            aria-required="true"
             type="tel"
             className={inputClasses("phone")}
             value={form.phone}
@@ -123,9 +131,11 @@ export default function IntakeForm({ t, onSuccess }) {
       </div>
 
       <div>
-        <label className={labelClasses} htmlFor="licenseProgram">{t.intake.licenseProgram}</label>
+        <label className={labelClasses} htmlFor="licenseProgram">{t.intake.licenseProgram} <span aria-hidden="true" className="text-red-500">*</span></label>
         <select
           id="licenseProgram"
+          required
+          aria-required="true"
           className={inputClasses("licenseProgram")}
           value={form.licenseProgram}
           onChange={(e) => update("licenseProgram", e.target.value)}
@@ -172,6 +182,8 @@ export default function IntakeForm({ t, onSuccess }) {
           </select>
         </div>
       </div>
+
+      <p className="text-xs leading-relaxed text-text-muted">{t.intake.privacy}</p>
 
       <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={submitting}>
         {submitting ? (

@@ -1,7 +1,6 @@
 import Container from "./Container";
 import SectionHeading from "./SectionHeading";
 import ImagePlaceholder from "./ImagePlaceholder";
-import Button from "./Button";
 
 const products = [
   { name: "School shears kit", price: "$189" },
@@ -14,7 +13,7 @@ export default function Shop() {
     <section id="shop" className="bg-bg-surface py-24">
       <Container>
         <SectionHeading
-          kicker="Shop"
+          kicker="Shop" as="h1"
           title="Tools our students actually use"
           description="Professional-grade kits available to students and the public."
         />
@@ -31,9 +30,6 @@ export default function Shop() {
           ))}
         </div>
 
-        <Button variant="outline" className="mt-10">
-          Visit the full shop
-        </Button>
       </Container>
     </section>
   );

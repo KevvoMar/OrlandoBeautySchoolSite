@@ -17,17 +17,30 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
     { key: "contact", id: "contact" },
   ];
 
-  function handleNav(id) {
+  function handleNav(e, id) {
+    // Let modified clicks (new tab/window) use the real href.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
     setOpen(false);
     onNavigate(id);
   }
+
+  function handleInquiry(e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setOpen(false);
+    onOpenInquiry();
+  }
+
+  const hrefFor = (id) => (id === "home" ? "/" : `/${id}`);
 
   return (
     <header className="sticky top-0 z-50 border-b border-primary-dark/10 bg-primary/30 backdrop-blur-md shadow-sm">
       <Container>
         <div className="flex h-20 items-center justify-between">
-          <button
-            onClick={() => handleNav("home")}
+          <a
+            href="/"
+            onClick={(e) => handleNav(e, "home")}
             className="flex items-center gap-3 mr-5"
           >
             <div className="flex h-16 w-auto items-center justify-center overflow-hidden rounded-md">
@@ -43,16 +56,17 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
                 School
               </span>
             </span>
-          </button>
+          </a>
 
           {/* Desktop Navigation Link Blocks */}
           <nav className="hidden items-center gap-7 lg:flex">
             {links.map((link) => {
               const isActive = view === link.id;
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => handleNav(link.id)}
+                  href={hrefFor(link.id)}
+                  onClick={(e) => handleNav(e, link.id)}
                   className={`text-sm font-medium transition-colors relative py-1 ${
                     isActive 
                       ? "text-primary font-semibold" 
@@ -64,17 +78,18 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
                   {isActive && (
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-full" />
                   )}
-                </button>
+                </a>
               );
             })}
-            <button
-              onClick={onOpenInquiry}
+            <a
+              href="/inquiry"
+              onClick={handleInquiry}
               className={`text-sm font-medium transition-colors ${
                 view === "inquiry" ? "text-primary font-semibold" : "text-text-muted hover:text-primary"
               }`}
             >
               {t.nav.inquiry}
-            </button>
+            </a>
           </nav>
 
           <div className="hidden items-center gap-5 lg:flex">
@@ -84,7 +99,7 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
             >
               {t.nav.langToggle}
             </button>
-            <Button onClick={onOpenInquiry} variant="primary">
+            <Button as="a" href="/inquiry" onClick={handleInquiry} variant="primary">
               {t.nav.getPricing}
             </Button>
           </div>
@@ -107,9 +122,10 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
             {links.map((link) => {
               const isActive = view === link.id;
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => handleNav(link.id)}
+                  href={hrefFor(link.id)}
+                  onClick={(e) => handleNav(e, link.id)}
                   className={`rounded-lg px-3 py-3 text-left text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-primary/10 text-primary font-semibold"
@@ -117,14 +133,12 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
                   }`}
                 >
                   {t.nav[link.key]}
-                </button>
+                </a>
               );
             })}
-            <button
-              onClick={() => {
-                setOpen(false);
-                onOpenInquiry();
-              }}
+            <a
+              href="/inquiry"
+              onClick={handleInquiry}
               className={`rounded-lg px-3 py-3 text-left text-sm font-medium transition-colors ${
                 view === "inquiry"
                   ? "bg-primary/10 text-primary font-semibold"
@@ -132,7 +146,7 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
               }`}
             >
               {t.nav.inquiry}
-            </button>
+            </a>
             <button
               onClick={onToggleLang}
               className="mt-1 rounded-lg px-3 py-3 text-left text-sm font-medium text-text-muted hover:bg-bg-surface hover:text-primary"
@@ -140,10 +154,9 @@ export default function Navbar({ t, lang, onToggleLang, onNavigate, onOpenInquir
               {t.nav.langToggle}
             </button>
             <Button
-              onClick={() => {
-                setOpen(false);
-                onOpenInquiry();
-              }}
+              as="a"
+              href="/inquiry"
+              onClick={handleInquiry}
               variant="primary"
               className="mt-2 w-full"
             >

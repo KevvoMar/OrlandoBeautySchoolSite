@@ -10,9 +10,9 @@ export default function CareerPaths() {
             <span className="h-px w-8 bg-gold" />
             <span className="text-sm font-medium text-gold">Career paths</span>
           </div>
-          <h2 className="text-3xl font-medium leading-[1.15] sm:text-4xl">
+          <h1 className="text-3xl font-medium leading-[1.15] sm:text-4xl">
             One license, many directions
-          </h2>
+          </h1>
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

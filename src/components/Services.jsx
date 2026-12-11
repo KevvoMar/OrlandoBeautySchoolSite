@@ -17,8 +17,8 @@ export default function Services({ onOpenInquiry }) {
     <section id="services" className="bg-bg-main py-24">
       <Container>
         <SectionHeading
-          kicker="Student clinic services"
-          title="Salon-quality services, taught by our students"
+          kicker="Student clinic services" as="h1"
+          title="Salon-quality services, provided by our students"
           description="At the Artistic School of Nails & Cosmetology, we provide leading beauty education through hands-on student training. Our clients enjoy high-quality services from skilled students in a supervised environment—all at discounted rates. Book your appointment today to experience the magic!"
         />
 

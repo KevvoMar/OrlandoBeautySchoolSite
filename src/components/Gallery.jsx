@@ -91,7 +91,7 @@ export default function Gallery() {
     <section id="gallery" className="bg-bg-surface py-24 border-b border-primary/5">
       <Container>
         <SectionHeading
-          kicker="Campus Life"
+          kicker="Campus Life" as="h1"
           title="A look inside our training salon & spa floors"
           align="center"
         />

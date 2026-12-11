@@ -6,9 +6,9 @@ import logoImg from "../assets/artisticschoollogo-withbg.png";
 
 export default function Contact({ onOpenInquiry }) {
   const details = [
-    { icon: Phone, label: "Phone", value: "(407) 496-0062" },
+    { icon: Phone, label: "Phone", value: "(407) 208-0608" },
     { icon: Mail, label: "Email", value: "orlandobeautyschool@gmail.com" },
-    { icon: MapPin, label: "Campus", value: "5232 S. Orange Ave Suite B, Orlando, FL, United States, 32806" },
+    { icon: MapPin, label: "Campus", value: "5232 S. Orange Ave Suite B, Orlando, FL 32809" },
     { icon: Clock, label: "Front desk hours", value: "Mon, Tue, Thu: 11am–9pm | Wed, Fri: 11am–5pm | Sat: 10am–2pm (Sun: Closed)" },
   ];
 
@@ -16,7 +16,7 @@ export default function Contact({ onOpenInquiry }) {
     <section id="contact" className="bg-bg-main py-24">
       <Container className="grid gap-12 lg:grid-cols-2">
         <div>
-          <SectionHeading kicker="Contact" title="Visit, call, or start online" />
+          <SectionHeading kicker="Contact" as="h1" title="Visit, call, or start online" />
           <ul className="mt-8 space-y-5">
             {details.map(({ icon: Icon, label, value }) => (
               <li key={label} className="flex gap-3">
